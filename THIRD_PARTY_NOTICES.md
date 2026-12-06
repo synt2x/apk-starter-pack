@@ -31,3 +31,13 @@
 `skills/ui-ux-pro-max/SKILL.md`: абсолютный путь
 `.claude/skills/ui-ux-pro-max/scripts/search.py` заменён на относительный
 `scripts/search.py`, чтобы команды работали независимо от места установки.
+
+## Русские переводы
+
+Файлы `*.ru.md` — переводы, сделанные для этого пака. Они распространяются
+на тех же условиях, что и оригиналы: MIT для навыков из `emilkowalski/skills`
+и `nextlevelbuilder/ui-ux-pro-max-skill`, Apache-2.0 для `frontend-design`.
+Комментарии и docstring в `skills/ui-ux-pro-max/scripts/*.py` переведены
+на русский без изменения кода и поведения — это модификация в смысле
+Apache-2.0/MIT, оригинальные тексты лицензий сохранены в `licenses/`.
+
