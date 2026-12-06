@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Design System Generator - Aggregates search results and applies reasoning
-to generate comprehensive design system recommendations.
+Генератор дизайн-системы — агрегирует результаты поиска и применяет рассуждения
+для формирования комплексных рекомендаций по дизайн-системе.
 
-Usage:
+Использование:
     from design_system import generate_design_system
     result = generate_design_system("SaaS dashboard", "My Project")
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 from core import search, DATA_DIR
 
 
-# ============ CONFIGURATION ============
+# ============ КОНФИГУРАЦИЯ ============
 REASONING_FILE = "ui-reasoning.csv"
 
 SEARCH_CONFIG = {
@@ -27,15 +27,15 @@ SEARCH_CONFIG = {
 }
 
 
-# ============ DESIGN SYSTEM GENERATOR ============
+# ============ ГЕНЕРАТОР ДИЗАЙН-СИСТЕМЫ ============
 class DesignSystemGenerator:
-    """Generates design system recommendations from aggregated searches."""
+    """Формирует рекомендации по дизайн-системе на основе агрегированных поисков."""
 
     def __init__(self):
         self.reasoning_data = self._load_reasoning()
 
     def _load_reasoning(self) -> list:
-        """Load reasoning rules from CSV."""
+        """Загружает правила рассуждения из CSV."""
         filepath = DATA_DIR / REASONING_FILE
         if not filepath.exists():
             return []
@@ -43,11 +43,11 @@ class DesignSystemGenerator:
             return list(csv.DictReader(f))
 
     def _multi_domain_search(self, query: str, style_priority: list = None) -> dict:
-        """Execute searches across multiple domains."""
+        """Выполняет поиск по нескольким доменам."""
         results = {}
         for domain, config in SEARCH_CONFIG.items():
             if domain == "style" and style_priority:
-                # For style, also search with priority keywords
+                # Для стиля также ищем с ключевыми словами приоритета
                 priority_query = " ".join(style_priority[:2]) if style_priority else query
                 combined_query = f"{query} {priority_query}"
                 results[domain] = search(combined_query, domain, config["max_results"])
@@ -56,21 +56,21 @@ class DesignSystemGenerator:
         return results
 
     def _find_reasoning_rule(self, category: str) -> dict:
-        """Find matching reasoning rule for a category."""
+        """Находит подходящее правило рассуждения для категории."""
         category_lower = category.lower()
 
-        # Try exact match first
+        # Сначала пробуем точное совпадение
         for rule in self.reasoning_data:
             if rule.get("UI_Category", "").lower() == category_lower:
                 return rule
 
-        # Try partial match
+        # Пробуем частичное совпадение
         for rule in self.reasoning_data:
             ui_cat = rule.get("UI_Category", "").lower()
             if ui_cat in category_lower or category_lower in ui_cat:
                 return rule
 
-        # Try keyword match
+        # Пробуем совпадение по ключевым словам
         for rule in self.reasoning_data:
             ui_cat = rule.get("UI_Category", "").lower()
             keywords = ui_cat.replace("/", " ").replace("-", " ").split()
@@ -80,7 +80,7 @@ class DesignSystemGenerator:
         return {}
 
     def _apply_reasoning(self, category: str, search_results: dict) -> dict:
-        """Apply reasoning rules to search results."""
+        """Применяет правила рассуждения к результатам поиска."""
         rule = self._find_reasoning_rule(category)
 
         if not rule:
@@ -95,7 +95,7 @@ class DesignSystemGenerator:
                 "severity": "MEDIUM"
             }
 
-        # Parse decision rules JSON
+        # Разбираем JSON правил принятия решений
         decision_rules = {}
         try:
             decision_rules = json.loads(rule.get("Decision_Rules", "{}"))
@@ -114,14 +114,14 @@ class DesignSystemGenerator:
         }
 
     def _select_best_match(self, results: list, priority_keywords: list) -> dict:
-        """Select best matching result based on priority keywords."""
+        """Выбирает лучшее совпадение на основе ключевых слов приоритета."""
         if not results:
             return {}
 
         if not priority_keywords:
             return results[0]
 
-        # First: try exact style name match
+        # Первое: пробуем точное совпадение названия стиля
         for priority in priority_keywords:
             priority_lower = priority.lower().strip()
             for result in results:
@@ -129,20 +129,20 @@ class DesignSystemGenerator:
                 if priority_lower in style_name or style_name in priority_lower:
                     return result
 
-        # Second: score by keyword match in all fields
+        # Второе: оцениваем по совпадению ключевых слов во всех полях
         scored = []
         for result in results:
             result_str = str(result).lower()
             score = 0
             for kw in priority_keywords:
                 kw_lower = kw.lower().strip()
-                # Higher score for style name match
+                # Выше оценка за совпадение названия стиля
                 if kw_lower in result.get("Style Category", "").lower():
                     score += 10
-                # Lower score for keyword field match
+                # Ниже оценка за совпадение в поле ключевых слов
                 elif kw_lower in result.get("Keywords", "").lower():
                     score += 3
-                # Even lower for other field matches
+                # Ещё ниже за совпадения в других полях
                 elif kw_lower in result_str:
                     score += 1
             scored.append((score, result))
@@ -151,27 +151,27 @@ class DesignSystemGenerator:
         return scored[0][1] if scored and scored[0][0] > 0 else results[0]
 
     def _extract_results(self, search_result: dict) -> list:
-        """Extract results list from search result dict."""
+        """Извлекает список результатов из словаря результата поиска."""
         return search_result.get("results", [])
 
     def generate(self, query: str, project_name: str = None) -> dict:
-        """Generate complete design system recommendation."""
-        # Step 1: First search product to get category
+        """Формирует полную рекомендацию по дизайн-системе."""
+        # Шаг 1: Сначала ищем продукт, чтобы получить категорию
         product_result = search(query, "product", 1)
         product_results = product_result.get("results", [])
         category = "General"
         if product_results:
             category = product_results[0].get("Product Type", "General")
 
-        # Step 2: Get reasoning rules for this category
+        # Шаг 2: Получаем правила рассуждения для этой категории
         reasoning = self._apply_reasoning(category, {})
         style_priority = reasoning.get("style_priority", [])
 
-        # Step 3: Multi-domain search with style priority hints
+        # Шаг 3: Поиск по нескольким доменам с подсказками приоритета стиля
         search_results = self._multi_domain_search(query, style_priority)
-        search_results["product"] = product_result  # Reuse product search
+        search_results["product"] = product_result  # Переиспользуем поиск продукта
 
-        # Step 4: Select best matches from each domain using priority
+        # Шаг 4: Выбираем лучшие совпадения из каждого домена по приоритету
         style_results = self._extract_results(search_results.get("style", {}))
         color_results = self._extract_results(search_results.get("color", {}))
         typography_results = self._extract_results(search_results.get("typography", {}))
@@ -182,8 +182,8 @@ class DesignSystemGenerator:
         best_typography = typography_results[0] if typography_results else {}
         best_landing = landing_results[0] if landing_results else {}
 
-        # Step 5: Build final recommendation
-        # Combine effects from both reasoning and style search
+        # Шаг 5: Собираем финальную рекомендацию
+        # Объединяем эффекты из рассуждений и поиска стиля
         style_effects = best_style.get("Effects & Animation", "")
         reasoning_effects = reasoning.get("key_effects", "")
         combined_effects = style_effects if style_effects else reasoning_effects
@@ -230,11 +230,11 @@ class DesignSystemGenerator:
         }
 
 
-# ============ OUTPUT FORMATTERS ============
-BOX_WIDTH = 90  # Wider box for more content
+# ============ ФОРМАТТЕРЫ ВЫВОДА ============
+BOX_WIDTH = 90  # Более широкая рамка для большего объёма контента
 
 def format_ascii_box(design_system: dict) -> str:
-    """Format design system as ASCII box with emojis (MCP-style)."""
+    """Форматирует дизайн-систему как ASCII-рамку с эмодзи (в стиле MCP)."""
     project = design_system.get("project_name", "PROJECT")
     pattern = design_system.get("pattern", {})
     style = design_system.get("style", {})
@@ -244,7 +244,7 @@ def format_ascii_box(design_system: dict) -> str:
     anti_patterns = design_system.get("anti_patterns", "")
 
     def wrap_text(text: str, prefix: str, width: int) -> list:
-        """Wrap long text into multiple lines."""
+        """Разбивает длинный текст на несколько строк."""
         if not text:
             return []
         words = text.split()
@@ -261,11 +261,11 @@ def format_ascii_box(design_system: dict) -> str:
             lines.append(current_line)
         return lines
 
-    # Build sections from pattern
+    # Строим разделы из паттерна
     sections = pattern.get("sections", "").split(">")
     sections = [s.strip() for s in sections if s.strip()]
 
-    # Build output lines
+    # Строим строки вывода
     lines = []
     w = BOX_WIDTH - 1
 
@@ -274,7 +274,7 @@ def format_ascii_box(design_system: dict) -> str:
     lines.append("+" + "-" * w + "+")
     lines.append("|" + " " * BOX_WIDTH + "|")
 
-    # Pattern section
+    # Раздел паттерна
     lines.append(f"|  PATTERN: {pattern.get('name', '')}".ljust(BOX_WIDTH) + "|")
     if pattern.get('conversion'):
         lines.append(f"|     Conversion: {pattern.get('conversion', '')}".ljust(BOX_WIDTH) + "|")
@@ -285,7 +285,7 @@ def format_ascii_box(design_system: dict) -> str:
         lines.append(f"|       {i}. {section}".ljust(BOX_WIDTH) + "|")
     lines.append("|" + " " * BOX_WIDTH + "|")
 
-    # Style section
+    # Раздел стиля
     lines.append(f"|  STYLE: {style.get('name', '')}".ljust(BOX_WIDTH) + "|")
     if style.get("keywords"):
         for line in wrap_text(f"Keywords: {style.get('keywords', '')}", "|     ", BOX_WIDTH):
@@ -298,7 +298,7 @@ def format_ascii_box(design_system: dict) -> str:
         lines.append(f"|     {perf_a11y}".ljust(BOX_WIDTH) + "|")
     lines.append("|" + " " * BOX_WIDTH + "|")
 
-    # Colors section
+    # Раздел цветов
     lines.append("|  COLORS:".ljust(BOX_WIDTH) + "|")
     lines.append(f"|     Primary:    {colors.get('primary', '')}".ljust(BOX_WIDTH) + "|")
     lines.append(f"|     Secondary:  {colors.get('secondary', '')}".ljust(BOX_WIDTH) + "|")
@@ -310,7 +310,7 @@ def format_ascii_box(design_system: dict) -> str:
             lines.append(line.ljust(BOX_WIDTH) + "|")
     lines.append("|" + " " * BOX_WIDTH + "|")
 
-    # Typography section
+    # Раздел типографики
     lines.append(f"|  TYPOGRAPHY: {typography.get('heading', '')} / {typography.get('body', '')}".ljust(BOX_WIDTH) + "|")
     if typography.get("mood"):
         for line in wrap_text(f"Mood: {typography.get('mood', '')}", "|     ", BOX_WIDTH):
@@ -324,21 +324,21 @@ def format_ascii_box(design_system: dict) -> str:
         lines.append(f"|     CSS Import: {typography.get('css_import', '')[:70]}...".ljust(BOX_WIDTH) + "|")
     lines.append("|" + " " * BOX_WIDTH + "|")
 
-    # Key Effects section
+    # Раздел ключевых эффектов
     if effects:
         lines.append("|  KEY EFFECTS:".ljust(BOX_WIDTH) + "|")
         for line in wrap_text(effects, "|     ", BOX_WIDTH):
             lines.append(line.ljust(BOX_WIDTH) + "|")
         lines.append("|" + " " * BOX_WIDTH + "|")
 
-    # Anti-patterns section
+    # Раздел анти-паттернов
     if anti_patterns:
         lines.append("|  AVOID (Anti-patterns):".ljust(BOX_WIDTH) + "|")
         for line in wrap_text(anti_patterns, "|     ", BOX_WIDTH):
             lines.append(line.ljust(BOX_WIDTH) + "|")
         lines.append("|" + " " * BOX_WIDTH + "|")
 
-    # Pre-Delivery Checklist section
+    # Раздел чек-листа перед сдачей
     lines.append("|  PRE-DELIVERY CHECKLIST:".ljust(BOX_WIDTH) + "|")
     checklist_items = [
         "[ ] No emojis as icons (use SVG: Heroicons/Lucide)",
@@ -359,7 +359,7 @@ def format_ascii_box(design_system: dict) -> str:
 
 
 def format_markdown(design_system: dict) -> str:
-    """Format design system as markdown."""
+    """Форматирует дизайн-систему как markdown."""
     project = design_system.get("project_name", "PROJECT")
     pattern = design_system.get("pattern", {})
     style = design_system.get("style", {})
@@ -372,7 +372,7 @@ def format_markdown(design_system: dict) -> str:
     lines.append(f"## Design System: {project}")
     lines.append("")
 
-    # Pattern section
+    # Раздел паттерна
     lines.append("### Pattern")
     lines.append(f"- **Name:** {pattern.get('name', '')}")
     if pattern.get('conversion'):
@@ -384,7 +384,7 @@ def format_markdown(design_system: dict) -> str:
     lines.append(f"- **Sections:** {pattern.get('sections', '')}")
     lines.append("")
 
-    # Style section
+    # Раздел стиля
     lines.append("### Style")
     lines.append(f"- **Name:** {style.get('name', '')}")
     if style.get('keywords'):
@@ -395,7 +395,7 @@ def format_markdown(design_system: dict) -> str:
         lines.append(f"- **Performance:** {style.get('performance', '')} | **Accessibility:** {style.get('accessibility', '')}")
     lines.append("")
 
-    # Colors section
+    # Раздел цветов
     lines.append("### Colors")
     lines.append(f"| Role | Hex |")
     lines.append(f"|------|-----|")
@@ -408,7 +408,7 @@ def format_markdown(design_system: dict) -> str:
         lines.append(f"\n*Notes: {colors.get('notes', '')}*")
     lines.append("")
 
-    # Typography section
+    # Раздел типографики
     lines.append("### Typography")
     lines.append(f"- **Heading:** {typography.get('heading', '')}")
     lines.append(f"- **Body:** {typography.get('body', '')}")
@@ -425,19 +425,19 @@ def format_markdown(design_system: dict) -> str:
         lines.append(f"```")
     lines.append("")
 
-    # Key Effects section
+    # Раздел ключевых эффектов
     if effects:
         lines.append("### Key Effects")
         lines.append(f"{effects}")
         lines.append("")
 
-    # Anti-patterns section
+    # Раздел анти-паттернов
     if anti_patterns:
         lines.append("### Avoid (Anti-patterns)")
         lines.append(f"- {anti_patterns.replace(' + ', '\n- ')}")
         lines.append("")
 
-    # Pre-Delivery Checklist section
+    # Раздел чек-листа перед сдачей
     lines.append("### Pre-Delivery Checklist")
     lines.append("- [ ] No emojis as icons (use SVG: Heroicons/Lucide)")
     lines.append("- [ ] cursor-pointer on all clickable elements")
@@ -451,18 +451,18 @@ def format_markdown(design_system: dict) -> str:
     return "\n".join(lines)
 
 
-# ============ MAIN ENTRY POINT ============
+# ============ ГЛАВНАЯ ТОЧКА ВХОДА ============
 def generate_design_system(query: str, project_name: str = None, output_format: str = "ascii") -> str:
     """
-    Main entry point for design system generation.
+    Главная точка входа для генерации дизайн-системы.
 
     Args:
-        query: Search query (e.g., "SaaS dashboard", "e-commerce luxury")
-        project_name: Optional project name for output header
-        output_format: "ascii" (default) or "markdown"
+        query: Поисковый запрос (например, "SaaS dashboard", "e-commerce luxury")
+        project_name: Необязательное имя проекта для заголовка вывода
+        output_format: "ascii" (по умолчанию) или "markdown"
 
     Returns:
-        Formatted design system string
+        Отформатированная строка дизайн-системы
     """
     generator = DesignSystemGenerator()
     design_system = generator.generate(query, project_name)
@@ -472,7 +472,7 @@ def generate_design_system(query: str, project_name: str = None, output_format: 
     return format_ascii_box(design_system)
 
 
-# ============ CLI SUPPORT ============
+# ============ ПОДДЕРЖКА CLI ============
 if __name__ == "__main__":
     import argparse
 

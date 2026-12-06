@@ -92,9 +92,10 @@ The command updates the skills already installed from this pack.
 
 ## 🇷🇺 Russian versions
 
-Every skill ships with a Russian translation next to the English original:
-`SKILL.ru.md` (and `RECIPES.ru.md`, `AUDIT.ru.md`, `PLAN-TEMPLATE.ru.md` where they
-exist). English stays canonical — that is what an agent reads by default.
+All skills except `apk-starter` (authored in Russian) ship with a Russian
+translation next to the English original: `SKILL.ru.md` (and `RECIPES.ru.md`,
+`AUDIT.ru.md`, `PLAN-TEMPLATE.ru.md` where they exist). English stays canonical —
+that is what an agent reads by default.
 
 To make an agent work from the Russian text, replace the file in the installed
 skill folder:
@@ -106,7 +107,8 @@ mv SKILL.ru.md SKILL.md
 ```
 
 A later `npx skills add …` will restore the English original; repeat the swap if
-you want Russian again.
+you want Russian again. See [TRANSLATING.md](TRANSLATING.md) for how the
+translations are kept in sync.
 
 ## 📄 License
 
