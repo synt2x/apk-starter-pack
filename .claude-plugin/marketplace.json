@@ -1,0 +1,15 @@
+{
+  "name": "apk-starter-pack",
+  "description": "Android app starter skill with UI, motion, gesture and mobile companions.",
+  "owner": {
+    "name": "Yaroslav Potevskoy",
+    "url": "https://github.com/synt2x"
+  },
+  "plugins": [
+    {
+      "name": "apk-starter-pack",
+      "source": "./",
+      "description": "Android app scaffold (Kotlin, Compose, Yandex Ads) plus the design, motion and mobile skills it builds on."
+    }
+  ]
+}
