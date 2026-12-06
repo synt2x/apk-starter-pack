@@ -9,7 +9,7 @@
     {
       "name": "apk-starter-pack",
       "source": "./",
-      "description": "Android app scaffold (Kotlin, Compose, Yandex Ads) plus the design, motion and mobile skills it builds on."
+      "description": "Android app orchestrator skill (Kotlin, Compose, emulator) plus the design, motion and mobile skills it builds on."
     }
   ]
 }
