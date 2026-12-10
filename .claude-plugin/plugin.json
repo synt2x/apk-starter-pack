@@ -1,5 +1,5 @@
 {
   "name": "apk-starter-pack",
-  "description": "Android app orchestrator skill (Kotlin, Compose, emulator) plus the design, motion and mobile skills it builds on.",
-  "version": "1.0.0"
+  "description": "Self-contained Android app skill for Kotlin and Compose: design, motion, gestures, performance and emulator demo.",
+  "version": "2.0.0"
 }

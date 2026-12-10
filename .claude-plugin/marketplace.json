@@ -1,6 +1,6 @@
 {
   "name": "apk-starter-pack",
-  "description": "Android app starter skill with UI, motion, gesture and mobile companions.",
+  "description": "Self-contained Android app skill for Kotlin and Compose: design, motion, gestures, performance and emulator demo.",
   "owner": {
     "name": "synt2x",
     "url": "https://github.com/synt2x"
@@ -9,7 +9,7 @@
     {
       "name": "apk-starter-pack",
       "source": "./",
-      "description": "Android app orchestrator skill (Kotlin, Compose, emulator) plus the design, motion and mobile skills it builds on."
+      "description": "Self-contained Android app skill for Kotlin and Compose: design, motion, gestures, performance and emulator demo."
     }
   ]
 }
