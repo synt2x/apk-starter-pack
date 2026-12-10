@@ -7,15 +7,16 @@
 
 **English** · [Русский](README.ru.md)
 
-> 🤖 An orchestrator skill that builds Android apps on Kotlin and Compose — and doesn't
-> stop until the app is **running in the emulator**. It delegates code, visual design,
-> motion, gestures and mobile details to focused skills instead of reinventing them.
+> 🤖 A self-contained skill that builds Android apps on Kotlin and Compose — and doesn't
+> stop until the app is **running in the emulator**. Design, interaction, motion, gestures
+> and mobile details live in one `SKILL.md`, so it no longer depends on companion skills.
+> The rest of the pack remains as optional deep-dive references.
 
 ## 📦 What's inside
 
 | Skill | Role |
 |---|---|
-| `apk-starter` | Orchestrator: work order, shared rules, mandatory emulator demo. No templates of its own. |
+| `apk-starter` | Self-contained Android/Compose skill: workflow, visual direction, interaction, motion, gestures, performance and the mandatory emulator demo. |
 | `ub-mode` | Code discipline: make it work → make it right → follow practice. |
 | `frontend-design` | Visual direction, typography, escaping templated defaults. |
 | `ui-ux-pro-max` | Styles, palettes, font pairings, component patterns. |
